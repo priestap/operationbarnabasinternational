@@ -1,12 +1,8 @@
-"""Build the static site into docs/ from a local WordPress export; never publish the export itself."""
-import sys, re, html, json, shutil
+"""Build the static site into docs/ from the files in this repository: python3 scripts/build.py"""
+import re, html, json, shutil
 from datetime import datetime
 from pathlib import Path
-import xml.etree.ElementTree as ET
 ROOT=Path(__file__).resolve().parents[1]; OUT=ROOT/'docs'
-ns={'wp':'http://wordpress.org/export/1.2/','content':'http://purl.org/rss/1.0/modules/content/'}
-source=Path(sys.argv[1]) if len(sys.argv)>1 else None
-if not source: raise SystemExit('Usage: python3 scripts/build.py /path/to/export.xml')
 
 SITE='Operation Barnabas International'
 DOMAIN='https://operationbarnabasinternational.com'
@@ -38,11 +34,6 @@ shutil.copytree(ROOT/'assets', OUT/'assets', ignore=skip_raw)
 (OUT/'style.css').write_text((ROOT/'style.css').read_text())
 (OUT/'.nojekyll').write_text('')
 
-items=ET.parse(source).findall('./channel/item')
-def val(i,n): return i.findtext(n,default='',namespaces=ns)
-posts=[i for i in items if val(i,'wp:post_type')=='post' and val(i,'wp:status')=='publish']
-pages={val(i,'wp:post_name'):i for i in items if val(i,'wp:post_type')=='page' and val(i,'wp:status')=='publish'}
-
 def autop(s):
  # Mirror WordPress's paragraph handling: blank lines separate paragraphs, single newlines become <br>.
  out=[]
@@ -55,42 +46,17 @@ def autop(s):
    elif line.strip(): buf.append(line.strip())
   if buf: out.append('<p>'+'<br>'.join(buf)+'</p>')
  return '\n'.join(out)
-# Jerry's letters used all caps for headings and emphasis; show them in normal case.
-NORMAL_CASE=[
- ('WITH SO MUCH RELIGIOUS NOISE OUT THERE, I HESITATE TO ADD ANOTHER VOICE; HOWEVER,...','With so much religious noise out there, I hesitate to add another voice; however,...'),
- ('HAS HOPE BECOME A RARE COMMODITY?','<strong>Has hope become a rare commodity?</strong>'),
- ('HE IS THE GOD OF HOPE!','<strong>He is the God of hope!</strong>'),
- ('It is THE anchor','It is <em>the</em> anchor'),
- ('all JOY and PEACE','all <em>joy</em> and <em>peace</em>'),
- ('WHAT CAN WE DO?','<strong>What can we do?</strong>'),
- ('THE RESULT OF PLACING OUR FAITH IN THIS GOD????','<strong>The result of placing our faith in this God?</strong>'),
- ('THE ANSWER TO THE “HOW”.....THE AGENT OF CHANGE!','<strong>The answer to the “how”…the agent of change!</strong>'),
- ('IT BEGINS WITHIN...','<strong>It begins within...</strong>'),
- ('HOPE WILL RISE...','<strong>Hope will rise...</strong>'),
- ('TO GOD BE THE GLORY!','<strong>To God be the glory!</strong>'),
- ('lose HOPE!','lose <em>hope</em>!'),
- ('our HOPE without','our <em>hope</em> without'),
- ('PERSONALLY SPEAKING...','Personally speaking...'),
- ('AUGUST 16, 2012...','August 16, 2012...'),
- ('HELPING OVERSEAS PASTORS...','Helping overseas pastors...'),
- ('HOW ARE YOU DOING? LET ME KNOW...','How are you doing? Let me know...'),
- ('HANG ON...DON’T GIVE UP...YOU ARE OF GREAT VALUE TO GOD...HE LOVES YOU UNCONDITIONALLY...HIS MERCY IS NEW THIS MORNING...YOU CAN MAKE IT! HALLELUJAH!!!','<strong>Hang on...don’t give up...you are of great value to God...He loves you unconditionally...His mercy is new this morning...you can make it! Hallelujah!!!</strong>'),
-]
-NORMAL_CASE=[(re.compile(r'\s+'.join(map(re.escape,old.split(' ')))),new) for old,new in NORMAL_CASE]
 # Drop WordPress classes, keeping the few this stylesheet uses.
 KEEP_CLASSES={'alignright','wide-photo'}
 def keep_classes(m):
  kept=[c for c in m.group(1).split() if c in KEEP_CLASSES]
  return f' class="{" ".join(kept)}"' if kept else ''
 def clean(s):
- s=re.sub(r'https?://operationbarnabasinternational\.com/wp-content/uploads/2020/12/obi-painting(?:-\d+x\d+)?\.jpg','__ROOT__assets/faithful-shepherd.jpg',s)
- s=s.replace('faithful-shepherd.jpg" alt=""','faithful-shepherd.jpg" alt="The Faithful Shepherd painting"')
  s=re.sub(r'<script\b[^>]*>.*?</script>','',s,flags=re.S|re.I)
  s=re.sub(r'\s+on\w+\s*=\s*(["\']).*?\1','',s,flags=re.I|re.S)
  s=re.sub(r'\s+style="[^"]*"','',s)
  s=re.sub(r'\s+class="([^"]*)"',keep_classes,s)
  s=re.sub(r'<div>\s*</div>','',s).replace('&nbsp;',' ')
- for pattern,new in NORMAL_CASE: s=pattern.sub(new,s)
  # Hand-typed "- item" lines become a real list.
  s=re.sub(r'(?m)^[ \t]*-[ \t]*(\S.*)$',r'<li>\1</li>',s)
  s=re.sub(r'(?:<li>.*</li>\s*)+',lambda m:'<ul>'+re.sub(r'\s*\n\s*','',m.group(0).strip())+'</ul>\n\n',s)
@@ -154,28 +120,17 @@ def toc_article(title,body,kicker=SITE,label=None,icon=TOC_CALENDAR,names={}):
  nav=''.join(f'<p class="toc-title">{label}</p><ul>{"".join(links)}</ul>' for label,links in groups.items() if links)
  return f'<div class="toc-layout"><section class="pagehead"><p class="eyebrow">{kicker}</p><h1>{title}</h1></section><nav class="toc" aria-label="On this page"><span class="contact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{icon}</svg></span>{nav}</nav><article class="prose">{body}</article></div>'
 
-# Posts keep their original root-level WordPress permalinks.
-TITLE_FIXES={'from-our-kenyan-partner-timothy-kinyua':'From Our Kenyan Partner'}
-# WordPress posts left off the site: personal letters (health, family, plans), not ministry news. Their old addresses redirect.
-REMOVED={'an-anniversary-of-sorts'}
-# Local partners aren't named on the site, so this post moves to a slug without the name (the old address redirects).
-SLUG_FIXES={'from-our-kenyan-partner-timothy-kinyua':'from-our-kenyan-partner'}
+# Updates live in posts/<slug>.txt and are published at /<slug>/ (the WordPress-era permalinks kept that shape).
 entries=[]
-for i in posts:
- slug=val(i,'wp:post_name')
- if slug in REMOVED: continue
- title=TITLE_FIXES.get(slug,html.unescape(val(i,'title')).rstrip(':'));slug=SLUG_FIXES.get(slug,slug)
- cat=next((c.text for c in i.findall('category') if c.get('domain')=='category'),'News')
- date=datetime.strptime(val(i,'wp:post_date')[:10],'%Y-%m-%d')
- entries.append(dict(id=val(i,'wp:post_id'),slug=slug,title=title,cat=cat,date=date,body=clean(val(i,'content:encoded'))))
-# Posts written after the WordPress era: posts/<slug>.txt with title/date/category lines, "---", then the body.
-# News posts there are paraphrases of Jerry's emails (personal details left out); devotionals there are his own words.
-# A news post drawn from something other than his letters says "source: other", so its note doesn't mention a letter.
+# Each file: title/date/category lines, "---", then the body. News posts are paraphrases of Jerry's emails (personal
+# details left out); devotionals are his own words. A news post drawn from something other than his letters says
+# "source: other", so its note doesn't mention a letter; "source: none" shows no note. "format: html" bodies are used
+# as written (the posts carried over from WordPress); "wp_id" keeps old ?p= links working.
 for f in sorted((ROOT/'posts').glob('*.txt')):
  head,body=f.read_text().split('\n---\n',1)
  meta=dict(line.split(':',1) for line in head.strip().splitlines())
  meta={k.strip():v.strip() for k,v in meta.items()}
- entries.append(dict(id=None,summary=meta.get('category','News')=='News' and meta.get('source','letter'),slug=f.stem,title=meta['title'],cat=meta.get('category','News'),date=datetime.strptime(meta['date'],'%Y-%m-%d'),body=clean(body)))
+ entries.append(dict(id=meta.get('wp_id'),summary=meta.get('category','News')=='News' and meta.get('source','letter'),slug=f.stem,title=meta['title'],cat=meta.get('category','News'),date=datetime.strptime(meta['date'],'%Y-%m-%d'),body=body if meta.get('format')=='html' else clean(body)))
 entries.sort(key=lambda e:e['date'],reverse=True)
 for e in entries:
  meta=f'<p class="postmeta"><span class="chip chip-{re.sub(r"[^a-z]+","-",e["cat"].lower())}">{e["cat"]}</span> <time datetime="{e["date"]:%Y-%m-%d}">{e["date"]:%B %Y}</time></p>'
@@ -191,31 +146,8 @@ shepherd=next(e for e in entries if e['slug']=='the-faithful-shepherd')
 symbols=re.search(r'<ul>.*?</ul>',shepherd['body'],re.S).group(0)
 SHEPHERD=f'<section class="shepherd" aria-labelledby="shepherd-title"><div><p class="eyebrow">The message of the painting</p><h2 id="shepherd-title">The Faithful Shepherd</h2>{symbols}<p>The Christian shepherds of the world are the reason for… and responsibility of… the ministry we call OBI.</p></div></section>'
 
-# About: the original presentation text, minus the dated 2017 plans and the closing painting section shown above.
-about=val(pages['about'],'content:encoded').split('2017 has already')[0]
-about=re.sub(r'<img[^>]*>','',about)
-about=clean(about)
-# Section headings and bold key phrases make Jerry's letter easier to scan; his wording is unchanged.
-for start,heading in [('We have only seen glimpses','The scourge of discouragement'),('OBI became one of','How OBI began'),('Many times members','Encouragement and advocacy'),('Stories and testimonies','Lives changed'),('You see,','More than an event'),('Perhaps my friend Dan','From the field')]:
- assert about.count('<p>'+start)==1,start
- about=about.replace('<p>'+start,f'<h2>{heading}</h2>\n<p>'+start)
-for phrase in ['discouragement will render them ineffective','in the fall of 1996','affirming their value, renewing their vision, and deepening their spiritual lives','"Refreshing tired feet ...fitting them with sandals"','200 overseas conferences and encounters','re-commitments were made for the long haul','OBI is not a "pep rally" nor a temporary "emotional fix"','OBI is triage!']:
- assert about.count(phrase)==1,phrase
- about=about.replace(phrase,f'<strong>{phrase}</strong>')
-# The testimonies run to the end of the text. Only the quoted words go in a card: a "From X:" lead-in becomes its label,
-# Jerry's own narration stays as plain text around it, and the (quote)/(end of quote) markers are dropped.
-intro,field=about.split('<h2>From the field</h2>\n')
-notes=[]
-for para in re.findall(r'<p>(.*?)</p>',field,flags=re.S):
- m=re.match(r'(.*?)\s*(?:\((?:and I )?quote\))?\s*"(.*)"\s*(?:\(end of quote\))?\s*(.*)$',para,flags=re.S)
- assert m,para[:40]
- pre,quote,post=(g.strip() for g in m.groups())
- label=''
- if re.fullmatch(r'From [^:]+:',pre): label=f'<cite>{pre[:-1]}</cite>'
- elif pre: notes.append(f'<p>{re.sub(r",$",":",pre)}</p>')
- notes.append(f'<blockquote>{label}<p>{quote}</p></blockquote>')
- if post: notes.append(f'<p>{post}</p>')
-about=intro+'<h2>From the field</h2>\n<div class="field-notes">'+'\n'.join(notes)+'</div>'
+# About: Jerry's original presentation text, with section headings and the testimonies set as quotes.
+about=(ROOT/'about.html').read_text()
 write(Path('about'),'About',toc_article('Coming alongside the faceless and forgotten.','<div class="about-visual"><figure class="hero-art"><img src="__ROOT__assets/faithful-shepherd.jpg" alt="Painting of a young shepherd holding a staff and a Bible, a dove above and sheep behind him" width="520" height="693"><figcaption>The Faithful Shepherd<br>by Robin Harding Smith<br><a href="#shepherd-title">What the painting means ↓</a></figcaption></figure></div>'+about.replace('<h2>How OBI began</h2>\n','<h2>How OBI began</h2>\n<figure class="portrait"><img src="__ROOT__assets/jerry-harding.jpg" alt="Jerry Harding" width="213" height="320" loading="lazy"><figcaption>Jerry Harding</figcaption></figure>',1).replace('<h2>From the field</h2>\n','<figure class="wide-photo"><img src="__ROOT__assets/photos/conference-group.jpg" alt="A large conference group gathered in front of a green, flower-draped stage" width="1000" height="750" loading="lazy"><figcaption>Gathered together at an OBI conference</figcaption></figure><h2>From the field</h2>\n',1)+SHEPHERD,'About OBI',label='On this page',icon=TOC_LIST,names={'From the field':'Testimonials','The Faithful Shepherd':'About the painting'}),'Since 1996, Operation Barnabas International has encouraged indigenous pastors and their wives through conferences, encounters, and advocacy.')
 
 conferences=re.sub(r'<!--.*?-->','',(ROOT/'conferences.html').read_text(),flags=re.S)
@@ -232,10 +164,8 @@ write(Path('donate'),'Donate',article('Fit a pastor with sandals.',f'<div class=
 latest=''.join(card(e) for e in entries[:3])
 # Old numeric WordPress links (?p=42, ?page_id=7) land on the homepage; send them on.
 legacy={e['id']:f'./{e["slug"]}/' for e in entries if e['id']}
-PAGE_ROUTES={'about':'about/','home':'','donate':'donate/','conferences':'conferences/','contact':'contact/','photos':FACEBOOK,'devotionals-test':'updates/','sample-page':''}
-for slug,i in pages.items():
- if slug not in PAGE_ROUTES: raise ValueError(f'Unmapped published page: {slug}')
- legacy[val(i,'wp:post_id')]=PAGE_ROUTES[slug] if PAGE_ROUTES[slug].startswith('http') else './'+PAGE_ROUTES[slug]
+# Old WordPress page ids and where they live now.
+legacy.update({'2':'./','7':'./about/','9':'./','11':'./donate/','13':'./conferences/','17':'./contact/','36':'./updates/','60':FACEBOOK})
 legacy_js=f'<script>(()=>{{const m=location.search.match(/[?&](?:p|page_id)=(\\d+)/),r={json.dumps(legacy)};if(m&&m[1] in r)location.replace(r[m[1]])}})()</script>'
 write(Path('.'),'Home',f'''<section class="hero"><div class="hero-copy"><p class="eyebrow">A partner ministry of Advancing Native Missions</p><h1><span>Refreshing tired feet.</span> <em>Fitting them with sandals.</em></h1><p class="intro">Operation Barnabas International comes alongside indigenous pastors and their wives around the world&#8288;—affirming their value, renewing their vision, and deepening their spiritual lives.</p><div class="actions"><a class="button" href="#subscribe">Get email updates</a><a class="button outline" href="__ROOT__about/">Our story</a></div><p class="hero-verse">“How beautiful are the feet of those who bring good news!” <cite>Romans 10:15</cite></p></div><div class="hero-visual"><figure class="hero-art"><img src="__ROOT__assets/photos/foot-washing-pitcher.jpg" alt="Hands pour water from a clay pitcher over a foot into a metal basin" width="500" height="695" fetchpriority="high"></figure></div></section><section class="calling"><p class="eyebrow">Our calling</p><h2>The unknown, the unheralded, the faceless and forgotten.</h2><p>Discouragement is a scourge on Christian leaders—pastors, evangelists, and missionaries—because it renders them ineffective. Since 1996, OBI has met that need with encouragement and advocacy for the shepherds of God’s flock overseas.</p><p class="calling-more"><a href="__ROOT__about/">Read our story →</a></p><figure class="calling-photo"><img src="__ROOT__assets/photos/refreshing-tired-feet-conference.jpg" alt="Pastors and their wives gathered for a group photo beneath an Operation Barnabas International “Refreshing Tired Feet” banner" width="1400" height="1050" loading="lazy"><figcaption>An OBI “Refreshing Tired Feet” conference</figcaption></figure></section><section class="pillars" aria-labelledby="pillars-title"><div class="pillars-head"><p class="eyebrow">How OBI serves</p><h2 id="pillars-title">Two ways we come alongside</h2></div><article><img class="pillar-photo" src="__ROOT__assets/photos/village-church.jpg" alt="An OBI team and local believers gather outside a tin-roofed village church" width="960" height="720" loading="lazy"><p class="eyebrow">Encouragement</p><h3>Refreshing tired feet</h3><p>Conferences and informal village encounters bring together sound Biblical preaching, spirited worship, and warm fellowship—with good food, clean bedding, and soap and water for those who struggle in ministry.</p><a href="__ROOT__conferences/">{CONF_LINK} →</a></article><article><img class="pillar-photo" src="__ROOT__assets/photos/village-visit.jpg" alt="A local ministry partner stands with a woman in a beaded collar and a man in a bright patterned shirt outside a village home" width="960" height="720" loading="lazy"><p class="eyebrow">Advocacy</p><h3>Fitting them with sandals</h3><p>Ministry team members often “catch the vision” and return home to advocate for their fellow laborers overseas, supplying resources so shepherds can fulfill their divine calling.</p><p class="pillar-links"><a href="#subscribe">Pray with us →</a><a href="__ROOT__donate/">Give through ANM →</a></p></article></section>{subscribe_band('home')}<section class="gallery" aria-labelledby="gallery-title"><div class="section-head"><div><p class="eyebrow">Conferences &amp; encounters</p><h2 id="gallery-title">Days of refreshing</h2></div><a href="{FACEBOOK}" rel="noopener">More photos on Facebook ↗\ufe0e</a></div><div class="photo-grid"><figure class="tall"><img src="__ROOT__assets/photos/worship-hands-raised.jpg" alt="Women at a conference lift their hands in worship, eyes closed" width="800" height="1000" loading="lazy"></figure><figure><img src="__ROOT__assets/photos/pastors-praying.jpg" alt="Pastors and their wives kneel and bow in prayer in a simple meeting hall" width="1000" height="750" loading="lazy"></figure><figure class="tall"><img src="__ROOT__assets/photos/pastor-smiling.jpg" alt="An elderly pastor in a patterned cap smiles while seated on the floor with other men" width="800" height="1000" loading="lazy"></figure><figure><img src="__ROOT__assets/photos/congregation-worship.jpg" alt="A congregation stands in worship, some with hands raised" width="960" height="720" loading="lazy"></figure></div></section><section class="triage"><blockquote>“OBI is triage! …the place where God brings His church together to send His love and assurance, His strength and anointing, to those who are the weakest, the most frail, and to those who are most likely to ‘not make it.’”</blockquote><p class="cite">Dan, writing from a conference in Liberia</p><p class="triage-link"><a href="__ROOT__conferences/">{CONF_LINK} <span aria-hidden="true">→</span></a></p></section><section class="voices" aria-labelledby="voices-title"><p class="eyebrow">From the field</p><h2 id="voices-title">In their own words</h2><ul><li><blockquote>“God spoke to us during the conference. We received in three days what we had not received after many years of fasting and praying.”</blockquote><p>A pastor and his wife · Togo</p></li><li><blockquote>“I have spent seven years giving out. At the OBI conference, I was able to take in… OBI spoke to my heart.”</blockquote><p>A pastor · Indonesia</p></li><li><blockquote>“This conference stirred up the calling and vision of the leaders in this part of Nepal. Thank you for igniting the servants of the Lord.”</blockquote><p>A ministry leader · Nepal</p></li></ul></section><section class="latest" aria-labelledby="latest-title"><div class="section-head"><div><p class="eyebrow">News &amp; devotionals</p><h2 id="latest-title">Latest updates</h2></div><a href="__ROOT__updates/">All updates →</a></div><ul class="cards">{latest}</ul></section><section class="scripture"><blockquote>“…encouraging one another; and all the more as you see the day drawing near.”</blockquote><p>Hebrews 10:25</p></section>''',head=legacy_js)
 
@@ -248,8 +178,6 @@ for old,target in MOVED.items():
  depth=len(Path(old).parts); href=target if target.startswith('http') else '../'*depth+target
  p=OUT/old/'index.html';p.parent.mkdir(parents=True,exist_ok=True)
  p.write_text(f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Redirecting…</title><meta name="robots" content="noindex"><link rel="canonical" href="{target if target.startswith("http") else DOMAIN+"/"+target}"><meta http-equiv="refresh" content="0; url={href}"></head><body><p>This page has moved: <a href="{href}">continue</a>.</p></body></html>')
-unmatched=[pat.pattern for pat,_ in NORMAL_CASE if not any(pat.search(val(i,'content:encoded')) for i in posts)]
-if unmatched: raise ValueError(f'All-caps phrases not found in the export: {unmatched}')
 lastmod={e['slug']:e['date'] for e in entries}
 urls=''.join(f'<url><loc>{DOMAIN}/{"" if str(pg)=="." else f"{pg}/"}</loc>'+(f'<lastmod>{lastmod[str(pg)]:%Y-%m-%d}</lastmod>' if str(pg) in lastmod else '')+'</url>' for pg in PAGES)
 (OUT/'sitemap.xml').write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
