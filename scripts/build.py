@@ -78,16 +78,26 @@ def navlinks(current):
    active=' aria-current="page"' if current.startswith(target) else ''
    links.append(f'<a href="__ROOT__{target}"{active}>{label}</a>')
  return ''.join(links)
-# Tells search engines who OBI is (name, logo, Facebook, ANM as parent); goes on the homepage only.
-ORG_JSONLD='<script type="application/ld+json">'+json.dumps({'@context':'https://schema.org','@type':'NGO','name':SITE,'alternateName':'OBI','url':DOMAIN+'/',
+# Structured data tells search and AI engines who OBI is. Nodes share @ids so pages can point at the same organization.
+ORG_ID=DOMAIN+'/#organization'; JERRY_ID=DOMAIN+'/#jerry'
+ORG={'@type':'NGO','@id':ORG_ID,'name':SITE,'alternateName':'OBI','url':DOMAIN+'/',
  'logo':DOMAIN+'/assets/obi-logo.png','image':DOMAIN+'/assets/obi-share-home.jpg','foundingDate':'1996',
  'description':'Encouraging and equipping indigenous pastors and their families around the world.',
+ 'slogan':'Refreshing tired feet… fitting them with sandals.','areaServed':'Worldwide',
+ 'audience':{'@type':'Audience','audienceType':'Indigenous pastors and their wives overseas'},
  'address':{'@type':'PostalAddress','postOfficeBoxNumber':'29','addressLocality':'Afton','addressRegion':'VA','postalCode':'22904','addressCountry':'US'},
- 'sameAs':[FACEBOOK],'parentOrganization':{'@type':'NGO','name':'Advancing Native Missions','url':'https://advancingnativemissions.com/'}},ensure_ascii=False)+'</script>'
+ 'contactPoint':{'@type':'ContactPoint','contactType':'general inquiries','url':DOMAIN+'/contact/'},
+ 'sameAs':[FACEBOOK],'parentOrganization':{'@type':'NGO','name':'Advancing Native Missions','url':'https://advancingnativemissions.com/'}}
+JERRY={'@type':'Person','@id':JERRY_ID,'name':'Jerry Harding','image':DOMAIN+'/assets/jerry-harding.jpg','worksFor':{'@id':ORG_ID}}
+ORG_REF={'@type':'NGO','@id':ORG_ID,'name':SITE,'url':DOMAIN+'/','logo':DOMAIN+'/assets/obi-logo.png'}
+def jsonld(*nodes): return '<script type="application/ld+json">'+json.dumps({'@context':'https://schema.org','@graph':list(nodes)},ensure_ascii=False)+'</script>'
+HOME_JSONLD=jsonld(ORG,JERRY,{'@type':'WebSite','@id':DOMAIN+'/#website','url':DOMAIN+'/','name':SITE,'inLanguage':'en','publisher':{'@id':ORG_ID}})
 def shell(path,title,body,description,head=''):
  current=path.as_posix().strip('.')+'/' if path.parts else ''
  full=f'{SITE} | Encouraging Pastors Worldwide' if title=='Home' else f'{title} | {SITE}'
- if title=='Home': head+=ORG_JSONLD
+ if title=='Home': head+=HOME_JSONLD
+ # Real pages may be indexed and quoted in full; the 404 passes its own noindex.
+ if 'noindex' not in head: head='<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large"><link rel="alternate" type="text/markdown" href="'+DOMAIN+'/llms.txt">'+head
  canonical=DOMAIN+'/'+(current if current!='/' else '')
  doc=f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><script src="__ROOT__assets/theme.js"></script><meta name="viewport" content="width=device-width,initial-scale=1"><title>{html.escape(full)}</title><meta name="description" content="{html.escape(description)}"><link rel="canonical" href="{canonical}"><meta property="og:type" content="website"><meta property="og:site_name" content="{SITE}"><meta property="og:title" content="{html.escape(full)}"><meta property="og:description" content="{html.escape(description)}"><meta property="og:url" content="{canonical}"><meta property="og:image" content="{DOMAIN}/assets/obi-share-home.jpg"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="__ROOT__assets/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&amp;family=Source+Sans+3:wght@400;600;700&amp;display=swap" rel="stylesheet"><link rel="stylesheet" href="__ROOT__style.css?v=16">{head}</head><body class="{'home-page' if title=='Home' else 'interior-page'}"><a class="skip" href="#main">Skip to content</a><header class="site-header"><a class="brand" href="__ROOT__">{BRAND}<span class="brand-copy">Operation Barnabas<span class="brand-sub">International</span></span></a><nav class="main-nav" aria-label="Main navigation">{navlinks(current)}<a class="button small donate" href="__ROOT__donate/">Donate</a></nav><button class="menu-toggle" type="button" aria-label="Open menu" aria-controls="mobile-menu" aria-expanded="false"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h20M3 13h20M3 20h20"/></svg></button></header><dialog id="mobile-menu" class="mobile-menu" aria-label="Menu"><div class="mobile-menu-top"><span class="brand" aria-hidden="true">{BRAND}</span><button class="menu-close" type="button" aria-label="Close menu"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 6 16 16M22 6 6 22"/></svg></button></div><nav aria-label="Mobile navigation"><a href="__ROOT__">Home</a>{navlinks(current)}<a class="button donate" href="__ROOT__donate/">Donate</a></nav></dialog><script src="__ROOT__assets/mobile-menu.js" defer></script><script src="__ROOT__assets/subscribe.js" defer></script><main id="main">{body}</main><footer class="site-footer"><div class="footer-subscribe"><div><p class="footer-subscribe-label">Sign up for Jerry’s devotionals &amp; news</p><p class="footer-subscribe-note">Encouragement and reports from the field.</p></div>{subscribe_form("footer")}</div><div class="footer-identity"><a class="brand" href="__ROOT__">{BRAND}<span class="brand-copy">Operation Barnabas<span class="brand-sub">International</span></span></a><p class="footer-tagline">Refreshing tired feet…<br>fitting them with sandals.</p><a class="footer-anm" href="https://advancingnativemissions.com/" rel="noopener"><span>A partner ministry of</span><img src="__ROOT__assets/anm-logo-reversed.svg" alt="Advancing Native Missions" width="150" height="40" loading="lazy"></a></div><nav class="footer-links" aria-label="The ministry"><h2>The ministry</h2><a href="__ROOT__about/">About OBI</a><a href="__ROOT__conferences/">Conferences</a><a href="__ROOT__updates/">Updates</a><a href="{FACEBOOK}" rel="noopener">Photos on Facebook</a></nav><div class="footer-links"><h2>Get in touch</h2><p>Operation Barnabas Intl.<br>PO Box 29<br>Afton, VA 22904 USA</p><a href="__ROOT__contact/">Contact us</a><a href="__ROOT__donate/">Donate</a></div><div class="footer-bottom"><p>© {datetime.now().year} {SITE}<span class="footer-sep" aria-hidden="true"> · </span><a class="footer-credit" href="https://markpriestap.com/" rel="noopener">Site by Mark Priestap</a></p><div class="footer-actions"><a class="footer-social" href="{FACEBOOK}" rel="noopener" aria-label="Operation Barnabas International on Facebook" title="Facebook"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7.5h2.5l.4-3h-2.9V8.6c0-.9.3-1.4 1.5-1.4h1.5V4.5c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2.3H8.1v3h2.5V21z"/></svg></a><button class="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark mode" title="Switch to dark mode" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10Z"/></svg></button></div></div></footer>{CF_ANALYTICS}</body></html>'''
  # Relative links keep the site working both on the github.io preview URL and the custom domain.
@@ -137,7 +147,11 @@ for e in entries:
  note={'letter':'This update is paraphrased from one of Jerry’s letters to supporters, with personal details left out for privacy. <a href="__ROOT__updates/#subscribe">Subscribe</a> to receive his letters in full.',
   'other':'Personal details and locations are left out of OBI’s updates for privacy. <a href="__ROOT__updates/#subscribe">Subscribe</a> to receive Jerry’s letters.'}.get(e.get('summary'),'')
  note=f'<aside class="post-note"><p>{note}</p></aside>' if note else ''
- write(Path(e['slug']),e['title'],article(html.escape(e['title']),meta+e['body']+note+'<p class="back"><a href="__ROOT__updates/">← All updates</a></p>',e['cat']),excerpt(e['body'],25))
+ url=f'{DOMAIN}/{e["slug"]}/'
+ # Devotionals are Jerry's own words; news posts are OBI's summaries.
+ post_ld=jsonld({'@type':'BlogPosting','headline':e['title'],'url':url,'mainEntityOfPage':url,'datePublished':f'{e["date"]:%Y-%m-%d}','articleSection':e['cat'],'inLanguage':'en','image':DOMAIN+'/assets/obi-share-home.jpg',
+  'author':{'@type':'Person','@id':JERRY_ID,'name':'Jerry Harding'} if e['cat']=='Devotionals' else ORG_REF,'publisher':ORG_REF})
+ write(Path(e['slug']),e['title'],article(html.escape(e['title']),meta+e['body']+note+'<p class="back"><a href="__ROOT__updates/">← All updates</a></p>',e['cat']),excerpt(e['body'],25),post_ld)
 def card(e):
  return f'<li class="card" data-cat="{re.sub(r"[^a-z]+","-",e["cat"].lower())}"><p class="postmeta"><span class="chip chip-{re.sub(r"[^a-z]+","-",e["cat"].lower())}">{e["cat"]}</span> <time datetime="{e["date"]:%Y-%m-%d}">{e["date"]:%B %Y}</time></p><h3><a href="__ROOT__{e["slug"]}/">{html.escape(e["title"])}</a></h3><p>{excerpt(e["body"])}</p></li>'
 write(Path('updates'),'Updates','<div class="wide-page">'+article('News &amp; devotionals','<p class="intro">Letters, devotionals, and reports from the field.</p>'+subscribe_strip('updates')+'<div class="updates-head"><h2 id="recent-updates">Recent updates</h2><div class="filter-tabs" role="group" aria-label="Show" hidden><button type="button" data-filter="all" aria-pressed="true">All</button><button type="button" data-filter="news" aria-pressed="false">News</button><button type="button" data-filter="devotionals" aria-pressed="false">Devotionals</button></div></div><ul class="cards" id="update-cards" aria-labelledby="recent-updates">'+''.join(card(e) for e in entries)+'</ul><script src="__ROOT__assets/updates-filter.js" defer></script>','From the field')+'</div>','Letters, devotionals, and reports from Operation Barnabas International.')
@@ -181,5 +195,41 @@ for old,target in MOVED.items():
 lastmod={e['slug']:e['date'] for e in entries}
 urls=''.join(f'<url><loc>{DOMAIN}/{"" if str(pg)=="." else f"{pg}/"}</loc>'+(f'<lastmod>{lastmod[str(pg)]:%Y-%m-%d}</lastmod>' if str(pg) in lastmod else '')+'</url>' for pg in PAGES)
 (OUT/'sitemap.xml').write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
+# A plain-text summary for AI assistants (llmstxt.org), built from the same facts and post list as the pages.
+updates_md='\n'.join(f'- [{e["title"]}]({DOMAIN}/{e["slug"]}/): {e["cat"]}, {e["date"]:%B %Y}' for e in entries)
+(OUT/'llms.txt').write_text(f'''# {SITE}
+
+> Operation Barnabas International (OBI) encourages and equips indigenous pastors and their wives around the world. It has been a partner ministry of Advancing Native Missions (ANM) since 1996. Its theme is "Refreshing tired feet… fitting them with sandals": encouragement and advocacy.
+
+- Based in Afton, Virginia, USA (mailing address: Operation Barnabas Intl., PO Box 29, Afton, VA 22904).
+- Led by Jerry Harding, who writes OBI's devotionals and letters to supporters.
+- Serves overseas pastors, evangelists, and missionaries, many of them unknown and unheralded, for whom discouragement is a real danger to their ministry.
+
+## How OBI serves
+
+- **Encouragement:** conferences and informal village encounters with sound Biblical preaching, spirited worship, warm fellowship, good food, clean bedding, and soap and water. In its first 20-plus years OBI held nearly 200 overseas conferences and encounters.
+- **Advocacy:** ministry team members often return home to advocate for their fellow laborers overseas and send resources through ANM.
+- OBI's public updates leave out travel details, locations, and local leaders' names to protect the people involved.
+
+## How to help
+
+- Pray: sign up for Jerry's devotionals and news by email at {DOMAIN}/#subscribe
+- Give: all gifts go through Advancing Native Missions. On ANM's giving page, choose fund 095OBI1100 – Operation Barnabas International. Details: {DOMAIN}/donate/
+
+## Pages
+
+- [About OBI]({DOMAIN}/about/): history, mission, and testimonies from the field
+- [{CONF_TITLE}]({DOMAIN}/conferences/): countries and years where OBI has held conferences
+- [Updates]({DOMAIN}/updates/): news and devotionals
+- [Contact]({DOMAIN}/contact/): mailing address, phone, and email form
+- [Donate]({DOMAIN}/donate/): how to give through ANM
+
+## Recent updates
+
+{updates_md}
+''')
+# IndexNow key (shared with Mark's other sites) so Bing and friends accept URL submissions for this host.
+INDEXNOW_KEY='e825ae3e9bb3d5dece44bd44a5661af3'
+(OUT/f'{INDEXNOW_KEY}.txt').write_text(INDEXNOW_KEY)
 (OUT/'robots.txt').write_text(f'User-agent: *\nAllow: /\n\nSitemap: {DOMAIN}/sitemap.xml\n')
 print(f'Built {len(entries)} posts, {len(MOVED)} legacy redirects, and supporting pages in {OUT}')
