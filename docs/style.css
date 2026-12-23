@@ -21,7 +21,7 @@
   --hero-from:#1d1916;--hero-to:#1d1916;--arch:#2c2621;--shadow:0 18px 40px -18px rgba(0,0,0,.8);
 }
 /* Paper grain only in light mode; dark mode stays flat. */
-:root[data-theme="dark"] body,:root[data-theme="dark"] .hero-visual::before,:root[data-theme="dark"] .about-visual::before,:root[data-theme="dark"] .triage{background-image:none}
+:root[data-theme="dark"] body,:root[data-theme="dark"] .about-visual::before,:root[data-theme="dark"] .triage{background-image:none}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--bg) url("assets/paper-texture.jpg");background-blend-mode:multiply;color:var(--ink);font:18px/1.7 var(--sans);-webkit-font-smoothing:antialiased}
@@ -77,19 +77,30 @@ main{flex:1}
 /* Home: hero */
 .home-page main>section{max-width:var(--wide);margin:auto;padding-left:var(--gutter);padding-right:var(--gutter)}
 .home-page .hero{max-width:none;background:transparent;padding:56px max(var(--gutter),calc((100% - var(--wide))/2 + var(--gutter))) 88px;display:grid;grid-template-columns:1.25fr 1fr;gap:64px;align-items:center}
-.hero h1{font-size:clamp(38px,4.6vw,64px)}
+.hero h1{font-size:clamp(38px,4.3vw,58px)}
 .hero h1 span,.hero h1 em{display:block;text-wrap:balance}
 .hero .intro{max-width:560px}
 .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
 .hero-verse{margin:44px 0 0;max-width:400px;text-wrap:balance;font:italic 19px/1.45 var(--serif);color:var(--muted)}
 .hero-verse::before{content:"";display:block;width:48px;height:3px;border-radius:2px;background:var(--marigold);margin-bottom:16px}
 .hero-verse cite{display:block;margin-top:6px;font:600 14px var(--sans);font-style:normal;color:var(--label)}
-.hero-visual{position:relative;justify-self:center;width:100%;max-width:460px;padding:56px 40px 0}
-/* Arched panel behind the hero photo, set slightly off-center like a chapel window. */
-.hero-visual::before{content:"";position:absolute;top:0;bottom:64px;left:40px;right:0;background:var(--arch) url("assets/paper-texture.jpg");background-blend-mode:multiply;border-radius:999px 999px 18px 18px}
-.hero-art{position:relative;margin:0 auto;max-width:380px;transform:rotate(1.5deg)}
-.hero-art img{display:block;border:10px solid #fff;box-shadow:var(--shadow)}
-.hero-art figcaption{font:italic 15px var(--serif);color:var(--muted);text-align:center;margin-top:16px;transform:rotate(-1.5deg)}
+.hero-visual{position:relative;justify-self:center;width:100%;max-width:460px;padding:40px 24px 30px}
+/* The photo is a stamp-edged print with an OBI postmark, laid on a strip of airmail stripes (the sign-up band motif). */
+.hero-visual::before{content:"";position:absolute;left:0;right:0;bottom:54px;height:64px;border-radius:4px;transform:rotate(-3deg);opacity:.85;
+  background:repeating-linear-gradient(-45deg,var(--marigold) 0 14px,transparent 14px 22px,var(--accent) 22px 36px,transparent 36px 44px)}
+.hero-art{position:relative;margin:0 auto;max-width:380px;transform:rotate(-2deg);filter:drop-shadow(0 14px 22px rgba(60,35,15,.3))}
+.hero-stamp{background:#fff;padding:14px;
+  -webkit-mask:radial-gradient(circle,#0000 5.5px,#000 6px) -8px -8px/16px 16px round,linear-gradient(#000 0 0) content-box;
+  mask:radial-gradient(circle,#0000 5.5px,#000 6px) -8px -8px/16px 16px round,linear-gradient(#000 0 0) content-box}
+.hero-stamp img{display:block}
+.postmark{position:absolute;right:-62px;top:-52px;width:150px;color:var(--accent);opacity:.8;transform:rotate(12deg);mix-blend-mode:multiply}
+:root[data-theme="dark"] .hero-art{filter:drop-shadow(0 14px 22px rgba(0,0,0,.6))}
+:root[data-theme="dark"] .postmark{mix-blend-mode:normal;opacity:.9}
+/* Headline: Fraunces' soft, slightly wonky shapes at a heavier weight; the second line stays upright in ink,
+   with a hand-drawn marigold underline under "sandals." */
+.hero h1{font-weight:600;font-variation-settings:"SOFT" 100,"WONK" 1;letter-spacing:-.02em}
+.hero h1 em{font-style:normal;color:var(--ink)}
+.hero h1 .brush{display:inline;padding-bottom:.12em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'%3E%3Cpath d='M3 9C40 4 90 3 197 6' fill='none' stroke='%23e59a1d' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat left bottom/100% .28em}
 /* Gentle one-time entrance: copy rises in, the photo settles into its tilt. */
 @media(prefers-reduced-motion:no-preference){
   .hero-copy>*{animation:hero-rise .7s cubic-bezier(.2,.7,.2,1) both}
@@ -100,16 +111,18 @@ main{flex:1}
 }
 @keyframes hero-rise{from{opacity:0;transform:translateY(14px)}}
 @keyframes hero-fade{from{opacity:0}}
-@keyframes hero-settle{from{opacity:0;transform:rotate(4deg) translateY(16px)}}
+@keyframes hero-settle{from{opacity:0;transform:rotate(3deg) translateY(16px)}}
 /* Phones: the photo becomes a small tilted thumbnail beside the headline. */
 @media(max-width:800px){
   .home-page .hero{grid-template-columns:minmax(0,1fr) 124px;grid-template-areas:"eyebrow eyebrow" "title art" "intro intro" "actions actions" "verse verse";gap:0 16px;padding-top:28px;padding-bottom:56px}
   .hero-copy{display:contents}
   .hero-copy>.eyebrow{grid-area:eyebrow}.hero-copy>h1{grid-area:title;margin:10px 0 18px;font-size:clamp(32px,8.6vw,44px)}
   .hero-copy>.intro{grid-area:intro;margin-top:0;min-width:0}.hero-copy>.actions{grid-area:actions;margin-top:4px}.hero-copy>.hero-verse{grid-area:verse;margin-top:36px}
-  .hero-visual{grid-area:art;align-self:start;max-width:none;padding:14px 4px 0 10px}
-  .hero-visual::before{left:16px;right:-6px;top:0;bottom:18px}
-  .hero-art{max-width:none}.hero-art img{border-width:5px}.hero-art figcaption{display:none}
+  .hero-visual{grid-area:art;align-self:start;max-width:none;padding:14px 2px 10px 6px}
+  .hero-visual::before{display:none}
+  .hero-art{max-width:none;filter:drop-shadow(0 6px 10px rgba(60,35,15,.3))}.hero-art figcaption,.postmark{display:none}
+  .hero-stamp{padding:6px;-webkit-mask-position:-3px -3px,0 0;-webkit-mask-size:6px 6px,auto;mask-position:-3px -3px,0 0;mask-size:6px 6px,auto}
+  .hero-stamp{-webkit-mask-image:radial-gradient(circle,#0000 2px,#000 2.4px),linear-gradient(#000 0 0);mask-image:radial-gradient(circle,#0000 2px,#000 2.4px),linear-gradient(#000 0 0)}
 }
 
 /* Home: calling + pillars */
@@ -388,7 +401,9 @@ blockquote.pull cite{display:block;font:600 15px var(--sans);letter-spacing:.01e
 /* About page: the painting in its arched panel beside the headline. */
 .about-visual{float:right;position:relative;width:320px;margin:0 0 28px 44px;padding:36px 28px 0}
 .about-visual::before{content:"";position:absolute;top:0;bottom:84px;left:28px;right:0;background:var(--arch) url("assets/paper-texture.jpg");background-blend-mode:multiply;border-radius:999px 999px 18px 18px}
-.about-visual .hero-art img{width:100%;height:auto;border-width:8px}
+.about-visual .hero-art{transform:rotate(1.5deg);filter:none}
+.about-visual .hero-art img{display:block;width:100%;height:auto;border:8px solid #fff;box-shadow:var(--shadow)}
+.about-visual .hero-art figcaption{font:italic 15px var(--serif);color:var(--muted);text-align:center;margin-top:16px;transform:rotate(-1.5deg)}
 .about-visual figcaption{font-size:14px;line-height:1.5}
 .about-visual figcaption a{font:600 14px var(--sans);font-style:normal}
 @media(max-width:700px){.about-visual{float:none;width:auto;max-width:300px;margin:0 auto 32px}}

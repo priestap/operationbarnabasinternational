@@ -1,0 +1,89 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OBI hero: differentiation options</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..700,0..100,0..1;1,9..144,400..700,0..100,0..1&amp;family=Source+Sans+3:wght@400;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<style>
+/* ---------- page chrome for the comparison ---------- */
+.opt-label{max-width:var(--wide);margin:0 auto;padding:40px var(--gutter) 0;font:600 14px/1.4 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.opt-label b{color:var(--ink)}
+.opt-note{max-width:var(--wide);margin:6px auto 0;padding:0 var(--gutter);font-size:16px;color:var(--muted)}
+.opt-note li{margin:2px 0}
+.opt{border-bottom:1px dashed var(--line)}
+.hero-copy>*,.hero-art,.hero-visual::before{animation:none!important}
+
+/* ---------- Option 1: Postcard & postmark ----------
+   Arch out. The photo becomes a stamp-edged print with an OBI postmark, set on a strip of airmail
+   stripes (the sign-up band motif). Headline's second line goes upright with a marigold brush underline. */
+.o1 .hero-visual{padding:40px 24px 30px}
+.o1 .hero-visual::before{left:0;right:0;top:auto;bottom:54px;height:64px;border-radius:4px;transform:rotate(-3deg);
+  background:repeating-linear-gradient(-45deg,var(--marigold) 0 14px,transparent 14px 22px,var(--accent) 22px 36px,transparent 36px 44px);opacity:.85}
+.o1 .hero-art{filter:drop-shadow(0 14px 22px rgba(60,35,15,.3));transform:rotate(-2deg)}
+.o1 .stamp{background:#fff;padding:14px;
+  -webkit-mask:radial-gradient(circle,#0000 5.5px,#000 6px) -8px -8px/16px 16px round,linear-gradient(#000 0 0) content-box;
+  -webkit-mask-composite:source-over;
+  mask:radial-gradient(circle,#0000 5.5px,#000 6px) -8px -8px/16px 16px round,linear-gradient(#000 0 0) content-box;padding:14px}
+.o1 .stamp img{border:0;box-shadow:none;display:block}
+.o1 .postmark{position:absolute;right:-62px;top:-52px;width:150px;color:var(--accent);opacity:.8;transform:rotate(12deg);mix-blend-mode:multiply}
+.o1 h1 em{font-style:normal;color:var(--ink);position:relative}
+.o1 .brush{background:linear-gradient(transparent 0) ,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'%3E%3Cpath d='M3 9C40 4 90 3 197 6' fill='none' stroke='%23e59a1d' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat left bottom/100% .28em;padding-bottom:.12em}
+
+/* ---------- Option 2: Green field ----------
+   Same layout, but the hero sits on the forest-green band, so it no longer reads as "cream template".
+   Photo is a plain rounded rectangle with an offset marigold frame instead of the arch. */
+.o2 .hero{background:var(--band-green)!important;color:var(--band-green-ink)}
+.o2 .eyebrow{color:#c7d6a8}
+.o2 h1 em{color:var(--marigold)}
+.o2 .intro{color:var(--band-green-ink)}
+.o2 .hero-verse{color:#d9dcc8}.o2 .hero-verse cite{color:#c7d6a8}
+.o2 .button.outline{color:var(--band-green-ink);border-color:color-mix(in srgb,var(--band-green-ink) 45%,transparent)}
+.o2 .hero-visual{padding:24px 24px 24px 0}
+.o2 .hero-visual::before{background:none;border:2px solid var(--marigold);border-radius:14px;top:0;bottom:0;left:24px;right:0}
+.o2 .hero-art{transform:none;margin:0}
+.o2 .hero-art img{border:0;border-radius:12px;box-shadow:0 24px 40px -20px rgba(0,0,0,.6)}
+
+/* ---------- Option 3: Wider photo, bolder type ----------
+   Photo is a straight-edged landscape crop that bleeds to the right edge of the page (no arch, no tilt).
+   Headline uses Fraunces' own "soft" and "wonky" axes at a heavier weight: far from the Playfair look. */
+.o3 .hero{grid-template-columns:1fr 1fr!important;padding-right:0!important;gap:56px!important}
+.o3 h1{font-variation-settings:"SOFT" 100,"WONK" 1;font-weight:600;letter-spacing:-.02em}
+.o3 h1 em{font-style:normal;color:var(--label)}
+.o3 .hero-visual{max-width:none;padding:0;align-self:center}
+.o3 .hero-visual::before{display:none}
+.o3 .hero-art{transform:none;max-width:none;height:100%;margin:0}
+.o3 .hero-art img{border:0;box-shadow:none;width:100%;height:100%;height:540px;object-fit:cover;object-position:50% 70%;border-radius:18px 0 0 18px}
+.o3 .hero-verse::before{width:100%;max-width:220px;height:6px;border-radius:0;
+  background:repeating-linear-gradient(-45deg,var(--marigold) 0 10px,transparent 10px 15px,var(--accent) 15px 25px,transparent 25px 30px)}
+</style></head>
+<body class="home-page">
+
+<!-- CURRENT -->
+<div class="opt">
+<p class="opt-label"><b>Current</b> · arch panel, italic colored second line, cream</p>
+<main><section class="hero"><div class="hero-copy"><p class="eyebrow">A partner ministry of Advancing Native Missions</p><h1><span>Refreshing tired feet.</span> <em>Fitting them with sandals.</em></h1><p class="intro">Operation Barnabas International comes alongside indigenous pastors and their wives around the world&#8288;—affirming their value, renewing their vision, and deepening their spiritual lives.</p><div class="actions"><a class="button" href="#">Get email updates</a><a class="button outline" href="#">Our story</a></div><p class="hero-verse">“How beautiful are the feet of those who bring good news!” <cite>Romans 10:15</cite></p></div><div class="hero-visual"><figure class="hero-art"><img src="../assets/photos/foot-washing-pitcher.jpg" alt="" width="500" height="695"></figure></div></section></main>
+</div>
+
+<!-- OPTION 1 -->
+<div class="opt o1">
+<p class="opt-label"><b>Option 1 · Postcard &amp; postmark</b> (smallest change)</p>
+<ul class="opt-note"><li>Arch replaced by a stamp-edged print, an OBI postmark, and airmail stripes, the same motif as the sign-up band</li><li>Second headline line goes upright in ink with a hand-drawn marigold underline, no italic color swap</li></ul>
+<main><section class="hero"><div class="hero-copy"><p class="eyebrow">A partner ministry of Advancing Native Missions</p><h1><span>Refreshing tired feet.</span> <em>Fitting them with <span class="brush" style="display:inline">sandals.</span></em></h1><p class="intro">Operation Barnabas International comes alongside indigenous pastors and their wives around the world&#8288;—affirming their value, renewing their vision, and deepening their spiritual lives.</p><div class="actions"><a class="button" href="#">Get email updates</a><a class="button outline" href="#">Our story</a></div><p class="hero-verse">“How beautiful are the feet of those who bring good news!” <cite>Romans 10:15</cite></p></div>
+<div class="hero-visual"><figure class="hero-art"><div class="stamp"><img src="../assets/photos/foot-washing-pitcher.jpg" alt="" width="500" height="695"></div>
+<svg class="postmark" viewBox="0 0 140 140" aria-hidden="true"><defs><path id="pm" d="M70 70m-50 0a50 50 0 1 1 100 0a50 50 0 1 1-100 0"/></defs><circle cx="70" cy="70" r="62" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="70" cy="70" r="38" fill="none" stroke="currentColor" stroke-width="1.5"/><text font-family="Source Sans 3,sans-serif" font-weight="700" font-size="12.5" letter-spacing="2.4" fill="currentColor"><textPath href="#pm">OPERATION BARNABAS · INTL ·</textPath></text><text x="70" y="70" text-anchor="middle" font-family="Fraunces,serif" font-size="20" font-weight="600" fill="currentColor">OBI</text><text x="70" y="86" text-anchor="middle" font-family="Source Sans 3,sans-serif" font-weight="700" font-size="8.5" letter-spacing="1" fill="currentColor">SINCE 1996</text></svg>
+</figure></div></section></main>
+</div>
+
+<!-- OPTION 2 -->
+<div class="opt o2">
+<p class="opt-label"><b>Option 2 · Green field</b> (medium change)</p>
+<ul class="opt-note"><li>Hero sits on the forest-green band, so the cream look is gone above the fold</li><li>Straight photo with an offset marigold frame in place of the arch. Italic stays, but in marigold on green</li></ul>
+<main><section class="hero"><div class="hero-copy"><p class="eyebrow">A partner ministry of Advancing Native Missions</p><h1><span>Refreshing tired feet.</span> <em>Fitting them with sandals.</em></h1><p class="intro">Operation Barnabas International comes alongside indigenous pastors and their wives around the world&#8288;—affirming their value, renewing their vision, and deepening their spiritual lives.</p><div class="actions"><a class="button" href="#">Get email updates</a><a class="button outline" href="#">Our story</a></div><p class="hero-verse">“How beautiful are the feet of those who bring good news!” <cite>Romans 10:15</cite></p></div><div class="hero-visual"><figure class="hero-art"><img src="../assets/photos/foot-washing-pitcher.jpg" alt="" width="500" height="695"></figure></div></section></main>
+</div>
+
+<!-- OPTION 3 -->
+<div class="opt o3">
+<p class="opt-label"><b>Option 3 · Wide photo, bolder type</b> (medium change)</p>
+<ul class="opt-note"><li>Photo bleeds off the right edge as a straight crop: no arch, no tilt, no white frame</li><li>Headline uses Fraunces' soft, slightly quirky shapes at a heavier weight, with the second line in green. Airmail stripe above the verse</li></ul>
+<main><section class="hero"><div class="hero-copy"><p class="eyebrow">A partner ministry of Advancing Native Missions</p><h1><span>Refreshing tired feet.</span> <em>Fitting them with sandals.</em></h1><p class="intro">Operation Barnabas International comes alongside indigenous pastors and their wives around the world&#8288;—affirming their value, renewing their vision, and deepening their spiritual lives.</p><div class="actions"><a class="button" href="#">Get email updates</a><a class="button outline" href="#">Our story</a></div><p class="hero-verse">“How beautiful are the feet of those who bring good news!” <cite>Romans 10:15</cite></p></div><div class="hero-visual"><figure class="hero-art"><img src="../assets/photos/foot-washing-pitcher.jpg" alt="" width="500" height="695"></figure></div></section></main>
+</div>
+</body></html>
